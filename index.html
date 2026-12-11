@@ -522,6 +522,7 @@
           <span class="eyebrow">Nossos passeios</span>
           <h2 class="titulo-duplo"><span class="t1">Um passeio</span><span class="t2">para cada jeitinho.</span></h2>
           <p>Cada pet tem seu ritmo, sua energia e suas manias. A gente se adapta a ele.</p>
+          <p><strong>Observação:</strong> os passeios são só para cachorros.</p>
         </div>
 
         <div class="grade-passeios">
@@ -689,6 +690,7 @@
               <input type="radio" id="serv-transporte" name="servico" value="Transporte pet"><label for="serv-transporte">Transporte pet</label>
             </div>
           </fieldset>
+          <p class="form-nota" id="nota-passeio" hidden><strong>Observação:</strong> passeio é só para cachorros.</p>
 
           <div class="linha">
             <div class="campo">
@@ -703,15 +705,9 @@
 
           <!-- ================= Agendamento de passeio e pet sitting ================= -->
           <div class="modo" data-modo="cuidado">
-            <div class="linha">
-              <div class="campo">
-                <label for="pets">Pets: quantidade e espécie</label>
-                <input id="pets" name="pets" type="text" placeholder="Ex.: 1 cão e 2 gatos" autocomplete="off">
-              </div>
-              <div class="campo">
-                <label for="nome">Nome(s) do(s) pet(s)</label>
-                <input id="nome" name="nome" type="text" placeholder="Ex.: Thor e Mel" autocomplete="off">
-              </div>
+            <div class="campo">
+              <label for="nome">Nome(s) do(s) pet(s)</label>
+              <input id="nome" name="nome" type="text" placeholder="Ex.: Thor e Mel" autocomplete="off">
             </div>
 
             <div class="linha">
@@ -751,14 +747,6 @@
               </div>
             </fieldset>
 
-            <fieldset class="campo">
-              <legend>Ocasião</legend>
-              <div class="opcoes" data-grupo="ocasiao">
-                <input type="radio" id="oc-viagem" name="ocasiao" value="Viagem"><label for="oc-viagem">Viagem</label>
-                <input type="radio" id="oc-rotina" name="ocasiao" value="Rotina fixa"><label for="oc-rotina">Rotina fixa</label>
-                <input type="radio" id="oc-pontual" name="ocasiao" value="Atendimento pontual"><label for="oc-pontual">Atendimento pontual</label>
-              </div>
-            </fieldset>
 
             <fieldset class="campo">
               <legend>Frequência: passeios ou visitas por dia</legend>
@@ -820,6 +808,21 @@
                 <input type="radio" id="traj-volta" name="trajeto" value="Ida e volta"><label for="traj-volta">Ida e volta</label>
               </div>
             </fieldset>
+            <!-- aparecem ao escolher o trajeto; volta só em "Ida e volta" -->
+            <div id="campos-trajeto" hidden>
+              <div class="campo">
+                <label for="endsaida">Endereço de saída</label>
+                <input id="endsaida" name="endsaida" type="text" placeholder="Ex.: rua, número e bairro" autocomplete="off">
+              </div>
+              <div class="campo">
+                <label for="endchegada">Endereço de chegada</label>
+                <input id="endchegada" name="endchegada" type="text" placeholder="Ex.: rua, número e bairro" autocomplete="off">
+              </div>
+              <div class="campo" id="campo-volta" hidden>
+                <label for="endvolta">Endereço de volta</label>
+                <input id="endvolta" name="endvolta" type="text" placeholder="Ex.: rua, número e bairro" autocomplete="off">
+              </div>
+            </div>
 
             <fieldset class="campo">
               <legend>Porte</legend>
@@ -1007,6 +1010,7 @@
         modoTransporte.hidden = !t;
         campoPeriodo.hidden = t;
         legendaData.textContent = t ? 'Data' : 'Data (ou primeiro dia)';
+        document.getElementById('nota-passeio').hidden = marcados('servico') !== 'Passeio';
       }
 
       form.addEventListener('change', function (e) {
@@ -1020,6 +1024,10 @@
           if (campoDoenca.hidden) form.doenca.classList.remove('invalido');
         }
         if (e.target.name === 'servico') aplicarModo();
+        if (e.target.name === 'trajeto') {
+          document.getElementById('campos-trajeto').hidden = false;
+          document.getElementById('campo-volta').hidden = e.target.value !== 'Ida e volta';
+        }
         // clínica veterinária: mostra motivo e espera
         if (e.target.name === 'destino') {
           campoVet.hidden = e.target.value !== 'Clínica veterinária';
@@ -1130,10 +1138,10 @@
         var transporte = v.servico === 'Transporte pet';
         var vet = false;
         if (v.servico && !transporte) {
-          exigirTexto(['pets', 'nome', 'raca', 'idade', 'local', 'cep']);
+          exigirTexto(['nome', 'raca', 'idade', 'local', 'cep']);
           // CEP com 8 dígitos
           if (v.cep && v.cep.replace(/\D/g, '').length !== 8) { form.cep.classList.add('invalido'); faltando.push(form.cep); }
-          exigirGrupo(['sexo', 'residencia', 'ocasiao', 'frequencia', 'temperamento']);
+          exigirGrupo(['sexo', 'residencia', 'frequencia', 'temperamento']);
           exigirTexto(['rua']);
           exigirGrupo(['medicacao']);
           // qual medicação, só quando a resposta é Sim
@@ -1146,7 +1154,9 @@
         if (transporte) {
           exigirGrupo(['especie']);
           exigirTexto(['traca']);
-          exigirGrupo(['trajeto', 'porte', 'destino']);
+          exigirGrupo(['trajeto']);
+          if (v.trajeto) exigirTexto(v.trajeto === 'Ida e volta' ? ['endsaida', 'endchegada', 'endvolta'] : ['endsaida', 'endchegada']);
+          exigirGrupo(['porte', 'destino']);
           if (v.destino) exigirTexto(['enddestino']);
           vet = v.destino === 'Clínica veterinária';
           if (vet) exigirGrupo(['motivo', 'espera']);
@@ -1180,6 +1190,9 @@
             '*Espécie:* ' + v.especie + '\n' +
             '*Raça:* ' + v.traca + '\n' +
             '*Trajeto:* ' + v.trajeto + '\n' +
+            '*Saída:* ' + v.endsaida + '\n' +
+            '*Chegada:* ' + v.endchegada + '\n' +
+            (v.trajeto === 'Ida e volta' ? '*Volta:* ' + v.endvolta + '\n' : '') +
             '*Porte:* ' + v.porte + '\n' +
             '*Destino:* ' + v.destino + '\n' +
             '*Local:* ' + v.enddestino + '\n' +
@@ -1193,13 +1206,11 @@
             'Olá, Tia Edy! Quero agendar um atendimento para o meu pet.\n\n' +
             tutor +
             '*Serviço:* ' + v.servico + '\n' +
-            '*Pets:* ' + v.pets + '\n' +
             '*Nome(s):* ' + v.nome + '\n' +
             '*Raça(s):* ' + v.raca + '\n' +
             '*Idade(s):* ' + v.idade + '\n' +
             '*Sexo:* ' + v.sexo + '\n' +
             '*Localização:* ' + v.local + ', CEP ' + v.cep + ' (' + v.residencia + ')\n' +
-            '*Ocasião:* ' + v.ocasiao + '\n' +
             '*Frequência:* ' + v.frequencia + '\n' +
             '*Temperamento:* ' + v.temperamento + '\n' +
             '*Comportamento na rua:* ' + v.rua + '\n' +

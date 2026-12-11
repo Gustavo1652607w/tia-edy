@@ -335,6 +335,7 @@
     .form-agendar .agenda-topo strong { font-size: 1.05rem; font-weight: 600 !important; }
     .form-agendar .form-enviar { font-size: 1.08rem; font-weight: 600 !important; }
     [hidden] { display: none !important; }
+    .form-agendar .campo > label::after, .form-agendar .campo > legend::after { content: " *"; color: #c2553f; }
     .opcional { font-family: var(--fonte); font-size: .8rem; color: var(--cinza-400); }
     .opcoes label { font-size: 1rem; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
     .horas { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
@@ -689,6 +690,17 @@
             </div>
           </fieldset>
 
+          <div class="linha">
+            <div class="campo">
+              <label for="tutor">Nome do tutor</label>
+              <input id="tutor" name="tutor" type="text" placeholder="Ex.: Maria Silva" autocomplete="name">
+            </div>
+            <div class="campo">
+              <label for="cpf">CPF</label>
+              <input id="cpf" name="cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+            </div>
+          </div>
+
           <!-- ================= Agendamento de passeio e pet sitting ================= -->
           <div class="modo" data-modo="cuidado">
             <div class="linha">
@@ -721,9 +733,15 @@
               </div>
             </fieldset>
 
-            <div class="campo">
-              <label for="local">Localização: bairro</label>
-              <input id="local" name="local" type="text" autocomplete="off">
+            <div class="linha">
+              <div class="campo">
+                <label for="local">Bairro</label>
+                <input id="local" name="local" type="text" placeholder="Ex.: Savassi" autocomplete="off">
+              </div>
+              <div class="campo">
+                <label for="cep">CEP</label>
+                <input id="cep" name="cep" type="text" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code">
+              </div>
             </div>
             <fieldset class="campo">
               <legend>Tipo de residência</legend>
@@ -761,6 +779,11 @@
               </div>
             </fieldset>
 
+            <div class="campo">
+              <label for="rua">Como é o comportamento do pet na rua?</label>
+              <input id="rua" name="rua" type="text" placeholder="Ex.: puxa a guia, late para outros cães" autocomplete="off">
+            </div>
+
             <fieldset class="campo">
               <legend>Precisa de medicação contínua ou específica?</legend>
               <div class="opcoes" data-grupo="medicacao">
@@ -789,6 +812,14 @@
               <label for="traca">Raça</label>
               <input id="traca" name="traca" type="text" placeholder="Ex.: Golden, SRD" autocomplete="off">
             </div>
+
+            <fieldset class="campo">
+              <legend>Trajeto</legend>
+              <div class="opcoes" data-grupo="trajeto">
+                <input type="radio" id="traj-ida" name="trajeto" value="Só ida"><label for="traj-ida">Só ida</label>
+                <input type="radio" id="traj-volta" name="trajeto" value="Ida e volta"><label for="traj-volta">Ida e volta</label>
+              </div>
+            </fieldset>
 
             <fieldset class="campo">
               <legend>Porte</legend>
@@ -845,6 +876,18 @@
             </div>
           </fieldset>
 
+          <fieldset class="campo">
+            <legend>O animal apresenta algum problema de saúde?</legend>
+            <div class="opcoes" data-grupo="saude">
+              <input type="radio" id="saude-sim" name="saude" value="Sim"><label for="saude-sim">Sim</label>
+              <input type="radio" id="saude-nao" name="saude" value="Não"><label for="saude-nao">Não</label>
+            </div>
+          </fieldset>
+          <div class="campo" id="campo-doenca" hidden>
+            <label for="doenca">Qual problema de saúde?</label>
+            <input id="doenca" name="doenca" type="text" placeholder="Ex.: cardiopatia, alergia, displasia" autocomplete="off">
+          </div>
+
           <!-- Agenda: o visitante escolhe o dia no calendário e depois o horário -->
           <fieldset class="campo">
             <legend id="legenda-data">Data (ou primeiro dia)</legend>
@@ -864,7 +907,7 @@
           </fieldset>
 
           <div class="campo" id="campo-periodo">
-            <label for="periodo">Período ou outras datas <span class="opcional">(opcional)</span></label>
+            <label for="periodo">Período ou outras datas</label>
             <input id="periodo" name="periodo" type="text" placeholder="Ex.: de 10 a 20/12, ou segunda a sexta" autocomplete="off">
           </div>
 
@@ -886,6 +929,7 @@
             </div>
           </fieldset>
 
+          <p class="form-nota">* Todos os campos são obrigatórios.</p>
           <p class="form-erro" id="form-erro" role="alert" hidden>Preencha os campos marcados em vermelho para enviar.</p>
 
           <button type="submit" class="pilula pilula-escura form-enviar">
@@ -934,6 +978,7 @@
       var reserva = document.getElementById('form-reserva');
       var link = document.getElementById('form-link');
       var campoRemedio = document.getElementById('campo-remedio');
+      var campoDoenca = document.getElementById('campo-doenca');
 
       // valor de um grupo de opções (rádio ou caixas): textos marcados separados por vírgula
       function marcados(nome) {
@@ -969,6 +1014,10 @@
         if (e.target.name === 'medicacao') {
           campoRemedio.hidden = e.target.value !== 'Sim';
           if (campoRemedio.hidden) form.remedio.classList.remove('invalido');
+        }
+        if (e.target.name === 'saude') {
+          campoDoenca.hidden = e.target.value !== 'Sim';
+          if (campoDoenca.hidden) form.doenca.classList.remove('invalido');
         }
         if (e.target.name === 'servico') aplicarModo();
         // clínica veterinária: mostra motivo e espera
@@ -1075,27 +1124,40 @@
         form.querySelectorAll('[hidden] .invalido').forEach(function (el) { el.classList.remove('invalido'); });
 
         exigirGrupo(['servico']);
+        exigirTexto(['tutor', 'cpf']);
+        // CPF com 11 dígitos
+        if (v.cpf && v.cpf.replace(/\D/g, '').length !== 11) { form.cpf.classList.add('invalido'); faltando.push(form.cpf); }
         var transporte = v.servico === 'Transporte pet';
         var vet = false;
         if (v.servico && !transporte) {
-          exigirTexto(['pets', 'nome', 'raca', 'idade', 'local']);
-          exigirGrupo(['sexo', 'residencia', 'ocasiao', 'frequencia', 'temperamento', 'medicacao']);
+          exigirTexto(['pets', 'nome', 'raca', 'idade', 'local', 'cep']);
+          // CEP com 8 dígitos
+          if (v.cep && v.cep.replace(/\D/g, '').length !== 8) { form.cep.classList.add('invalido'); faltando.push(form.cep); }
+          exigirGrupo(['sexo', 'residencia', 'ocasiao', 'frequencia', 'temperamento']);
+          exigirTexto(['rua']);
+          exigirGrupo(['medicacao']);
           // qual medicação, só quando a resposta é Sim
           v.remedio = form.remedio.value.trim();
           var precisaRemedio = v.medicacao === 'Sim' && !v.remedio;
           form.remedio.classList.toggle('invalido', precisaRemedio);
           if (precisaRemedio) faltando.push(form.remedio);
-          v.periodo = form.periodo.value.trim();
+          exigirTexto(['periodo']);
         }
         if (transporte) {
           exigirGrupo(['especie']);
           exigirTexto(['traca']);
-          exigirGrupo(['porte', 'destino']);
+          exigirGrupo(['trajeto', 'porte', 'destino']);
           if (v.destino) exigirTexto(['enddestino']);
           vet = v.destino === 'Clínica veterinária';
           if (vet) exigirGrupo(['motivo', 'espera']);
         }
-        exigirGrupo(['vacinado', 'hora']);
+        exigirGrupo(['vacinado', 'saude']);
+        // qual problema de saúde, só quando a resposta é Sim
+        v.doenca = form.doenca.value.trim();
+        var precisaDoenca = v.saude === 'Sim' && !v.doenca;
+        form.doenca.classList.toggle('invalido', precisaDoenca);
+        if (precisaDoenca) faltando.push(form.doenca);
+        exigirGrupo(['hora']);
         // calendário
         agenda.classList.toggle('invalido', !escolhido);
         if (!escolhido) faltando.push(diasEl.querySelector('button:not(:disabled)') || btnProximo);
@@ -1107,37 +1169,45 @@
         }
         erro.hidden = true;
 
+        var tutor = '*Tutor:* ' + v.tutor + '\n' + '*CPF:* ' + v.cpf + '\n';
+        var saude = '*Problema de saúde:* ' + (v.saude === 'Sim' ? 'Sim, ' + v.doenca : 'Não') + '\n';
         var quando = '*Data:* ' + dataLonga(escolhido) + ' (' + dataCurta(escolhido) + ')\n';
         var mensagem;
         if (transporte) {
           mensagem =
             'Olá, Tia Edy! Quero agendar um transporte pet.\n\n' +
+            tutor +
             '*Espécie:* ' + v.especie + '\n' +
             '*Raça:* ' + v.traca + '\n' +
+            '*Trajeto:* ' + v.trajeto + '\n' +
             '*Porte:* ' + v.porte + '\n' +
             '*Destino:* ' + v.destino + '\n' +
             '*Local:* ' + v.enddestino + '\n' +
             (vet ? '*Motivo:* ' + v.motivo + '\n' + '*Durante a consulta:* ' + v.espera + '\n' : '') +
             '*Vacina em dia:* ' + v.vacinado + '\n' +
+            saude +
             quando +
             '*Horário:* ' + v.hora;
         } else {
           mensagem =
             'Olá, Tia Edy! Quero agendar um atendimento para o meu pet.\n\n' +
+            tutor +
             '*Serviço:* ' + v.servico + '\n' +
             '*Pets:* ' + v.pets + '\n' +
             '*Nome(s):* ' + v.nome + '\n' +
             '*Raça(s):* ' + v.raca + '\n' +
             '*Idade(s):* ' + v.idade + '\n' +
             '*Sexo:* ' + v.sexo + '\n' +
-            '*Localização:* ' + v.local + ' (' + v.residencia + ')\n' +
+            '*Localização:* ' + v.local + ', CEP ' + v.cep + ' (' + v.residencia + ')\n' +
             '*Ocasião:* ' + v.ocasiao + '\n' +
             '*Frequência:* ' + v.frequencia + '\n' +
             '*Temperamento:* ' + v.temperamento + '\n' +
+            '*Comportamento na rua:* ' + v.rua + '\n' +
             '*Medicação:* ' + (v.medicacao === 'Sim' ? 'Sim, ' + v.remedio : 'Não') + '\n' +
             '*Vacina em dia:* ' + v.vacinado + '\n' +
+            saude +
             quando +
-            (v.periodo ? '*Período/datas:* ' + v.periodo + '\n' : '') +
+            '*Período/datas:* ' + v.periodo + '\n' +
             '*Horário:* ' + v.hora;
         }
         var url = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(mensagem);

@@ -709,6 +709,10 @@
               <input id="cpf" name="cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
             </div>
           </div>
+          <div class="campo">
+            <label for="emergencia">Número de emergência</label>
+            <input id="emergencia" name="emergencia" type="text" inputmode="tel" maxlength="20" placeholder="Ex.: (31) 99999-9999" autocomplete="tel">
+          </div>
 
           <!-- ================= Agendamento de passeio e pet sitting ================= -->
           <div class="modo" data-modo="cuidado">
@@ -752,6 +756,13 @@
               <div class="opcoes" data-grupo="sexo">
                 <input type="checkbox" id="sexo-macho" name="sexo" value="Macho"><label for="sexo-macho">Macho</label>
                 <input type="checkbox" id="sexo-femea" name="sexo" value="Fêmea"><label for="sexo-femea">Fêmea</label>
+              </div>
+            </fieldset>
+            <fieldset class="campo">
+              <legend>O animal é castrado?</legend>
+              <div class="opcoes" data-grupo="castrado">
+                <input type="radio" id="cast-sim" name="castrado" value="Sim"><label for="cast-sim">Sim</label>
+                <input type="radio" id="cast-nao" name="castrado" value="Não"><label for="cast-nao">Não</label>
               </div>
             </fieldset>
 
@@ -798,6 +809,13 @@
                 <input type="radio" id="porte-p" name="porte" value="Pequeno"><label for="porte-p">Pequeno</label>
                 <input type="radio" id="porte-m" name="porte" value="Médio"><label for="porte-m">Médio</label>
                 <input type="radio" id="porte-g" name="porte" value="Grande"><label for="porte-g">Grande</label>
+              </div>
+            </fieldset>
+            <fieldset class="campo">
+              <legend>O animal é castrado?</legend>
+              <div class="opcoes" data-grupo="tcastrado">
+                <input type="radio" id="tcast-sim" name="tcastrado" value="Sim"><label for="tcast-sim">Sim</label>
+                <input type="radio" id="tcast-nao" name="tcastrado" value="Não"><label for="tcast-nao">Não</label>
               </div>
             </fieldset>
 
@@ -1154,16 +1172,18 @@
         form.querySelectorAll('[hidden] .invalido').forEach(function (el) { el.classList.remove('invalido'); });
 
         exigirGrupo(['servico']);
-        exigirTexto(['tutor', 'cpf']);
+        exigirTexto(['tutor', 'cpf', 'emergencia']);
         // CPF com 11 dígitos
         if (v.cpf && v.cpf.replace(/\D/g, '').length !== 11) { form.cpf.classList.add('invalido'); faltando.push(form.cpf); }
+        // telefone com DDD: 10 ou 11 dígitos
+        if (v.emergencia && !/^\d{10,11}$/.test(v.emergencia.replace(/\D/g, ''))) { form.emergencia.classList.add('invalido'); faltando.push(form.emergencia); }
         var transporte = v.servico === 'Transporte pet';
         var vet = false;
         if (v.servico && !transporte) {
           exigirTexto(['nome', 'raca', 'idade', 'local', 'cep']);
           // CEP com 8 dígitos
           if (v.cep && v.cep.replace(/\D/g, '').length !== 8) { form.cep.classList.add('invalido'); faltando.push(form.cep); }
-          exigirGrupo(['sexo', 'residencia', 'frequencia', 'temperamento']);
+          exigirGrupo(['sexo', 'castrado', 'residencia', 'frequencia', 'temperamento']);
           exigirTexto(['rua']);
           exigirGrupo(['medicacao']);
           // qual medicação, só quando a resposta é Sim
@@ -1178,7 +1198,7 @@
           exigirTexto(['traca']);
           exigirGrupo(['trajeto']);
           if (v.trajeto) exigirTexto(v.trajeto === 'Ida e volta' ? ['endsaida', 'endchegada', 'endvolta'] : ['endsaida', 'endchegada']);
-          exigirGrupo(['porte', 'destino']);
+          exigirGrupo(['porte', 'tcastrado', 'destino']);
           if (v.destino) exigirTexto(['enddestino']);
           vet = v.destino === 'Clínica veterinária';
           if (vet) exigirGrupo(['motivo', 'espera']);
@@ -1201,7 +1221,7 @@
         }
         erro.hidden = true;
 
-        var tutor = '*Tutor:* ' + v.tutor + '\n' + '*CPF:* ' + v.cpf + '\n';
+        var tutor = '*Tutor:* ' + v.tutor + '\n' + '*CPF:* ' + v.cpf + '\n' + '*Contato de emergência:* ' + v.emergencia + '\n';
         var saude = '*Problema de saúde:* ' + (v.saude === 'Sim' ? 'Sim, ' + v.doenca : 'Não') + '\n';
         var quando = '*Data:* ' + dataLonga(escolhido) + ' (' + dataCurta(escolhido) + ')\n';
         var mensagem;
@@ -1216,6 +1236,7 @@
             '*Chegada:* ' + v.endchegada + '\n' +
             (v.trajeto === 'Ida e volta' ? '*Volta:* ' + v.endvolta + '\n' : '') +
             '*Porte:* ' + v.porte + '\n' +
+            '*Castrado:* ' + v.tcastrado + '\n' +
             '*Destino:* ' + v.destino + '\n' +
             '*Local:* ' + v.enddestino + '\n' +
             (vet ? '*Motivo:* ' + v.motivo + '\n' + '*Durante a consulta:* ' + v.espera + '\n' : '') +
@@ -1232,6 +1253,7 @@
             '*Raça(s):* ' + v.raca + '\n' +
             '*Idade(s):* ' + v.idade + '\n' +
             '*Sexo:* ' + v.sexo + '\n' +
+            '*Castrado:* ' + v.castrado + '\n' +
             '*Localização:* ' + v.local + ', CEP ' + v.cep + ' (' + v.residencia + ')\n' +
             '*Frequência:* ' + v.frequencia + '\n' +
             '*Temperamento:* ' + v.temperamento + '\n' +

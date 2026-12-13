@@ -953,7 +953,7 @@
           </div>
 
           <fieldset class="campo">
-            <legend>Horário</legend>
+            <legend id="legenda-hora">Horário</legend>
             <div class="opcoes horas" data-grupo="hora">
               <input type="radio" id="h07" name="hora" value="07:00"><label for="h07">07:00</label>
               <input type="radio" id="h08" name="hora" value="08:00"><label for="h08">08:00</label>
@@ -967,6 +967,25 @@
               <input type="radio" id="h16" name="hora" value="16:00"><label for="h16">16:00</label>
               <input type="radio" id="h17" name="hora" value="17:00"><label for="h17">17:00</label>
               <input type="radio" id="h18" name="hora" value="18:00"><label for="h18">18:00</label>
+            </div>
+          </fieldset>
+
+          <!-- só no transporte pet -->
+          <fieldset class="campo" id="campo-hora-levar" hidden>
+            <legend>Horário de levar</legend>
+            <div class="opcoes horas" data-grupo="hora2">
+              <input type="radio" id="l07" name="hora2" value="07:00"><label for="l07">07:00</label>
+              <input type="radio" id="l08" name="hora2" value="08:00"><label for="l08">08:00</label>
+              <input type="radio" id="l09" name="hora2" value="09:00"><label for="l09">09:00</label>
+              <input type="radio" id="l10" name="hora2" value="10:00"><label for="l10">10:00</label>
+              <input type="radio" id="l11" name="hora2" value="11:00"><label for="l11">11:00</label>
+              <input type="radio" id="l12" name="hora2" value="12:00"><label for="l12">12:00</label>
+              <input type="radio" id="l13" name="hora2" value="13:00"><label for="l13">13:00</label>
+              <input type="radio" id="l14" name="hora2" value="14:00"><label for="l14">14:00</label>
+              <input type="radio" id="l15" name="hora2" value="15:00"><label for="l15">15:00</label>
+              <input type="radio" id="l16" name="hora2" value="16:00"><label for="l16">16:00</label>
+              <input type="radio" id="l17" name="hora2" value="17:00"><label for="l17">17:00</label>
+              <input type="radio" id="l18" name="hora2" value="18:00"><label for="l18">18:00</label>
             </div>
           </fieldset>
 
@@ -1047,6 +1066,8 @@
         modoCuidado.hidden = t;
         modoTransporte.hidden = !t;
         campoPeriodo.hidden = t;
+        document.getElementById('legenda-hora').textContent = t ? 'Horário de pegar' : 'Horário';
+        document.getElementById('campo-hora-levar').hidden = !t;
         document.getElementById('bloco-medicacao').hidden = t;
         document.getElementById('bloco-frequencia').hidden = t;
         legendaData.textContent = t ? 'Data' : 'Data (ou primeiro dia)';
@@ -1210,6 +1231,7 @@
         form.doenca.classList.toggle('invalido', precisaDoenca);
         if (precisaDoenca) faltando.push(form.doenca);
         exigirGrupo(['hora']);
+        if (transporte) exigirGrupo(['hora2']);
         // calendário
         agenda.classList.toggle('invalido', !escolhido);
         if (!escolhido) faltando.push(diasEl.querySelector('button:not(:disabled)') || btnProximo);
@@ -1243,7 +1265,8 @@
             '*Vacina em dia:* ' + v.vacinado + '\n' +
             saude +
             quando +
-            '*Horário:* ' + v.hora;
+            '*Horário de pegar:* ' + v.hora + '\n' +
+            '*Horário de levar:* ' + v.hora2;
         } else {
           mensagem =
             'Olá, Tia Edy! Quero agendar um atendimento para o meu pet.\n\n' +

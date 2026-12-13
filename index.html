@@ -799,6 +799,11 @@
             </fieldset>
 
             <div class="campo">
+              <label for="tnome">Nome do pet</label>
+              <input id="tnome" name="tnome" type="text" placeholder="Ex.: Thor" autocomplete="off">
+            </div>
+
+            <div class="campo">
               <label for="traca">Raça</label>
               <input id="traca" name="traca" type="text" placeholder="Ex.: Golden, SRD" autocomplete="off">
             </div>
@@ -972,7 +977,7 @@
 
           <!-- só no transporte pet -->
           <fieldset class="campo" id="campo-hora-levar" hidden>
-            <legend>Horário de levar</legend>
+            <legend>Horário de deixar em casa</legend>
             <div class="opcoes horas" data-grupo="hora2">
               <input type="radio" id="l07" name="hora2" value="07:00"><label for="l07">07:00</label>
               <input type="radio" id="l08" name="hora2" value="08:00"><label for="l08">08:00</label>
@@ -1216,7 +1221,7 @@
         }
         if (transporte) {
           exigirGrupo(['especie']);
-          exigirTexto(['traca']);
+          exigirTexto(['tnome', 'traca']);
           exigirGrupo(['trajeto']);
           if (v.trajeto) exigirTexto(v.trajeto === 'Ida e volta' ? ['endsaida', 'endchegada', 'endvolta'] : ['endsaida', 'endchegada']);
           exigirGrupo(['porte', 'tcastrado', 'destino']);
@@ -1252,6 +1257,7 @@
             'Olá, Tia Edy! Quero agendar um transporte pet.\n\n' +
             tutor +
             '*Espécie:* ' + v.especie + '\n' +
+            '*Nome do pet:* ' + v.tnome + '\n' +
             '*Raça:* ' + v.traca + '\n' +
             '*Trajeto:* ' + v.trajeto + '\n' +
             '*Saída:* ' + v.endsaida + '\n' +
@@ -1266,13 +1272,13 @@
             saude +
             quando +
             '*Horário de pegar:* ' + v.hora + '\n' +
-            '*Horário de levar:* ' + v.hora2;
+            '*Horário de deixar em casa:* ' + v.hora2;
         } else {
           mensagem =
             'Olá, Tia Edy! Quero agendar um atendimento para o meu pet.\n\n' +
             tutor +
             '*Serviço:* ' + v.servico + '\n' +
-            '*Nome(s):* ' + v.nome + '\n' +
+            '*Nome do(s) pet(s):* ' + v.nome + '\n' +
             '*Raça(s):* ' + v.raca + '\n' +
             '*Idade(s):* ' + v.idade + '\n' +
             '*Sexo:* ' + v.sexo + '\n' +

@@ -779,7 +779,8 @@
               </div>
             </fieldset>
 
-            <div class="campo">
+            <!-- não aparece na visita em domicílio -->
+            <div class="campo" id="campo-rua">
               <label for="rua">Como é o comportamento do pet na rua?</label>
               <input id="rua" name="rua" type="text" placeholder="Ex.: puxa a guia, late para outros cães" autocomplete="off">
             </div>
@@ -1071,6 +1072,7 @@
         modoCuidado.hidden = t;
         modoTransporte.hidden = !t;
         campoPeriodo.hidden = t;
+        document.getElementById('campo-rua').hidden = marcados('servico') === 'Visita em domicílio';
         document.getElementById('legenda-hora').textContent = t ? 'Horário de pegar' : 'Horário';
         document.getElementById('campo-hora-levar').hidden = !t;
         document.getElementById('bloco-medicacao').hidden = t;
@@ -1210,7 +1212,7 @@
           // CEP com 8 dígitos
           if (v.cep && v.cep.replace(/\D/g, '').length !== 8) { form.cep.classList.add('invalido'); faltando.push(form.cep); }
           exigirGrupo(['sexo', 'castrado', 'residencia', 'frequencia', 'temperamento']);
-          exigirTexto(['rua']);
+          if (v.servico !== 'Visita em domicílio') exigirTexto(['rua']);
           exigirGrupo(['medicacao']);
           // qual medicação, só quando a resposta é Sim
           v.remedio = form.remedio.value.trim();
@@ -1286,7 +1288,7 @@
             '*Localização:* ' + v.local + ', CEP ' + v.cep + ' (' + v.residencia + ')\n' +
             '*Frequência:* ' + v.frequencia + '\n' +
             '*Temperamento:* ' + v.temperamento + '\n' +
-            '*Comportamento na rua:* ' + v.rua + '\n' +
+            (v.servico !== 'Visita em domicílio' ? '*Comportamento na rua:* ' + v.rua + '\n' : '') +
             '*Medicação:* ' + (v.medicacao === 'Sim' ? 'Sim, ' + v.remedio : 'Não') + '\n' +
             '*Vacina em dia:* ' + v.vacinado + '\n' +
             saude +

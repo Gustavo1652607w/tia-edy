@@ -1084,7 +1084,25 @@
       var campoPeriodo = document.getElementById('campo-periodo');
       var legendaData = document.getElementById('legenda-data');
       function ehTransporte() { return marcados('servico') === 'Transporte pet'; }
+      function aplicarEspecie() {
+        var esp = marcados('cespecie');
+        if (!esp) return;
+        var cao = esp === 'Cachorro';
+        var atPasseio = document.getElementById('at-passeio');
+        atPasseio.hidden = atPasseio.nextElementSibling.hidden = !cao;
+        if (!cao) document.getElementById('at-visita').checked = true;  // única opção para gato e outros
+        document.getElementById('campo-atendimento').hidden = false;
+        grupo('atendimento').classList.remove('invalido');
+      }
       function aplicarModo() {
+        // passeio é só para cachorro: espécie fica fixa em Cachorro
+        var passeio = marcados('servico') === 'Passeio';
+        ['cesp-gato', 'cesp-outro'].forEach(function (id) {
+          var el = document.getElementById(id);
+          el.hidden = el.nextElementSibling.hidden = passeio;
+        });
+        if (passeio) { document.getElementById('cesp-cao').checked = true; grupo('cespecie').classList.remove('invalido'); }
+        aplicarEspecie();
         var t = ehTransporte();
         modoCuidado.hidden = t;
         modoTransporte.hidden = !t;
@@ -1115,14 +1133,7 @@
           if (campoDoenca.hidden) form.doenca.classList.remove('invalido');
         }
         if (e.target.name === 'servico') aplicarModo();
-        if (e.target.name === 'cespecie') {
-          var cao = e.target.value === 'Cachorro';
-          var atPasseio = document.getElementById('at-passeio');
-          atPasseio.hidden = atPasseio.nextElementSibling.hidden = !cao;
-          if (!cao) document.getElementById('at-visita').checked = true;  // única opção para gato e outros
-          document.getElementById('campo-atendimento').hidden = false;
-          grupo('atendimento').classList.remove('invalido');
-        }
+        if (e.target.name === 'cespecie') aplicarEspecie();
         if (e.target.name === 'trajeto') {
           document.getElementById('campos-trajeto').hidden = false;
           document.getElementById('campo-volta').hidden = e.target.value !== 'Ida e volta';

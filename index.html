@@ -735,6 +735,23 @@
             </fieldset>
 
             <h3 class="bloco">Sobre o pet</h3>
+            <fieldset class="campo">
+              <legend>Espécie</legend>
+              <div class="opcoes" data-grupo="cespecie">
+                <input type="radio" id="cesp-cao" name="cespecie" value="Cachorro"><label for="cesp-cao">Cachorro</label>
+                <input type="radio" id="cesp-gato" name="cespecie" value="Gato"><label for="cesp-gato">Gato</label>
+                <input type="radio" id="cesp-outro" name="cespecie" value="Outro"><label for="cesp-outro">Outro</label>
+              </div>
+            </fieldset>
+            <!-- aparece ao escolher a espécie; "Visita + passeio" só para cachorro -->
+            <fieldset class="campo" id="campo-atendimento" hidden>
+              <legend>Tipo de atendimento</legend>
+              <div class="opcoes" data-grupo="atendimento">
+                <input type="radio" id="at-visita" name="atendimento" value="Visita"><label for="at-visita">Visita</label>
+                <input type="radio" id="at-passeio" name="atendimento" value="Visita + passeio"><label for="at-passeio">Visita + passeio</label>
+              </div>
+            </fieldset>
+
             <div class="campo">
               <label for="nome">Nome(s) do(s) pet(s)</label>
               <input id="nome" name="nome" type="text" placeholder="Ex.: Thor e Mel" autocomplete="off">
@@ -1092,6 +1109,14 @@
           if (campoDoenca.hidden) form.doenca.classList.remove('invalido');
         }
         if (e.target.name === 'servico') aplicarModo();
+        if (e.target.name === 'cespecie') {
+          var cao = e.target.value === 'Cachorro';
+          var atPasseio = document.getElementById('at-passeio');
+          atPasseio.hidden = atPasseio.nextElementSibling.hidden = !cao;
+          if (!cao) document.getElementById('at-visita').checked = true;  // única opção para gato e outros
+          document.getElementById('campo-atendimento').hidden = false;
+          grupo('atendimento').classList.remove('invalido');
+        }
         if (e.target.name === 'trajeto') {
           document.getElementById('campos-trajeto').hidden = false;
           document.getElementById('campo-volta').hidden = e.target.value !== 'Ida e volta';
@@ -1211,7 +1236,7 @@
           exigirTexto(['nome', 'raca', 'idade', 'local', 'cep']);
           // CEP com 8 dígitos
           if (v.cep && v.cep.replace(/\D/g, '').length !== 8) { form.cep.classList.add('invalido'); faltando.push(form.cep); }
-          exigirGrupo(['sexo', 'castrado', 'residencia', 'frequencia', 'temperamento']);
+          exigirGrupo(['cespecie', 'atendimento', 'sexo', 'castrado', 'residencia', 'frequencia', 'temperamento']);
           if (v.servico !== 'Visita em domicílio') exigirTexto(['rua']);
           exigirGrupo(['medicacao']);
           // qual medicação, só quando a resposta é Sim
@@ -1280,6 +1305,8 @@
             'Olá, Tia Edy! Quero agendar um atendimento para o meu pet.\n\n' +
             tutor +
             '*Serviço:* ' + v.servico + '\n' +
+            '*Espécie:* ' + v.cespecie + '\n' +
+            '*Atendimento:* ' + v.atendimento + '\n' +
             '*Nome do(s) pet(s):* ' + v.nome + '\n' +
             '*Raça(s):* ' + v.raca + '\n' +
             '*Idade(s):* ' + v.idade + '\n' +

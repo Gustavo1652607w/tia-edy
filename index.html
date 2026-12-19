@@ -915,14 +915,14 @@
           </fieldset>
 
           <fieldset class="campo">
-            <legend>O animal apresenta algum problema de saúde?</legend>
+            <legend id="legenda-saude">O animal apresenta algum problema de saúde?</legend>
             <div class="opcoes" data-grupo="saude">
               <input type="radio" id="saude-sim" name="saude" value="Sim"><label for="saude-sim">Sim</label>
               <input type="radio" id="saude-nao" name="saude" value="Não"><label for="saude-nao">Não</label>
             </div>
           </fieldset>
           <div class="campo" id="campo-doenca" hidden>
-            <label for="doenca">Qual problema de saúde?</label>
+            <label for="doenca" id="label-doenca">Qual problema de saúde?</label>
             <input id="doenca" name="doenca" type="text" placeholder="Ex.: cardiopatia, alergia, displasia" autocomplete="off">
           </div>
 
@@ -1089,6 +1089,12 @@
         modoCuidado.hidden = t;
         modoTransporte.hidden = !t;
         campoPeriodo.hidden = t;
+        // no transporte a pergunta de saúde cita os sintomas mais comuns
+        document.getElementById('legenda-saude').textContent = t
+          ? 'O animal apresenta algum problema, como diarreia, sangramento ou vômito?'
+          : 'O animal apresenta algum problema de saúde?';
+        document.getElementById('label-doenca').textContent = t ? 'Qual o problema do animal?' : 'Qual problema de saúde?';
+        form.doenca.placeholder = t ? 'Ex.: vomitou duas vezes hoje' : 'Ex.: cardiopatia, alergia, displasia';
         document.getElementById('campo-rua').hidden = marcados('servico') === 'Visita em domicílio';
         document.getElementById('legenda-hora').textContent = t ? 'Horário de pegar' : 'Horário';
         document.getElementById('campo-hora-levar').hidden = !t;
